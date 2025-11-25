@@ -10,21 +10,26 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.epiis.apirfds120252.requestobject.RequestPersonInsert;
 import com.epiis.apirfds120252.responseobject.ResponsePersonGetAll;
+import com.epiis.apirfds120252.responseobject.ResponsePersonInsert;
 
 @RestController
 @RequestMapping(path = "person")
 public class PersonController {
 	@PostMapping(path = "insert", consumes = "multipart/form-data")
-	public String insert(@ModelAttribute RequestPersonInsert request) {
-		return request.getFirstName() + " " + request.getSurName();
+	public ResponseEntity<ResponsePersonInsert> insert(@ModelAttribute RequestPersonInsert request) {
+		ResponsePersonInsert response = new ResponsePersonInsert();
+
+		response.setFullName(request.getFirstName() + " " + request.getSurName());
+
+		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
 
 	@GetMapping(path = "getall")
 	public ResponseEntity<ResponsePersonGetAll> getAll() {
-		ResponsePersonGetAll responsePersonGetAll = new ResponsePersonGetAll();
+		ResponsePersonGetAll response = new ResponsePersonGetAll();
 
-		responsePersonGetAll.setWelcome("Hola mundo cruel!!!");
+		response.setWelcome("Hola mundo cruel!!!");
 
-		return new ResponseEntity<>(responsePersonGetAll, HttpStatus.OK);
+		return new ResponseEntity<>(response, HttpStatus.OK);
 	}
 }
