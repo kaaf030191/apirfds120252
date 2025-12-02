@@ -6,7 +6,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import io.jsonwebtoken.Claims;
@@ -17,12 +16,6 @@ import io.jsonwebtoken.security.Keys;
 
 @Service
 public class JwtService {
-	@Value("${app.jwt.secretKey}")
-	private String secretKey;
-
-	@Value("${app.jwt.timeAuthMs}")
-	private int timeAuthMs;
-
 	public String generateToken(Map<String, String> userDetails) {
 		return generateToken(new HashMap<>(), userDetails);
 	}
@@ -33,7 +26,7 @@ public class JwtService {
 			.setClaims(extraClaims)
 			.setSubject(userDetails.get("userName"))
 			.setIssuedAt(new Date(System.currentTimeMillis()))
-			.setExpiration(new Date(System.currentTimeMillis() + timeAuthMs))
+			.setExpiration(new Date(System.currentTimeMillis() + JwtProperties.timeAuthMs))
 			.signWith(getSignInKey(), SignatureAlgorithm.HS256)
 			.compact();
 	}
@@ -72,7 +65,7 @@ public class JwtService {
 	}
 
 	private Key getSignInKey() {
-		byte[] keyBytes = Decoders.BASE64.decode(secretKey);
+		byte[] keyBytes = Decoders.BASE64.decode(JwtProperties.secretKey);
 
 		return Keys.hmacShaKeyFor(keyBytes);
 	}
