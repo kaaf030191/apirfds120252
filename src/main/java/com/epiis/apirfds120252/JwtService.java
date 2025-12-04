@@ -16,17 +16,21 @@ import io.jsonwebtoken.security.Keys;
 
 @Service
 public class JwtService {
-	public String generateToken(Map<String, String> userDetails) {
-		return generateToken(new HashMap<>(), userDetails);
+	public String generateAccessToken(Map<String, String> userDetails) {
+		return buildToken(new HashMap<>(), userDetails, JwtProperties.timeAuthMs);
 	}
 
-	public String generateToken(Map<String, Object> extraClaims, Map<String, String> userDetails) {
+	public String generateRefreshToken(Map<String, String> userDetails) {
+		return buildToken(new HashMap<>(), userDetails, JwtProperties.timeRefreshMs);
+	}
+
+	private String buildToken(Map<String, Object> extraClaims, Map<String, String> userDetails, long expirationTimeMs) {
 		return Jwts
 			.builder()
 			.setClaims(extraClaims)
 			.setSubject(userDetails.get("userName"))
 			.setIssuedAt(new Date(System.currentTimeMillis()))
-			.setExpiration(new Date(System.currentTimeMillis() + JwtProperties.timeAuthMs))
+			.setExpiration(new Date(System.currentTimeMillis() + expirationTimeMs))
 			.signWith(getSignInKey(), SignatureAlgorithm.HS256)
 			.compact();
 	}
@@ -54,6 +58,16 @@ public class JwtService {
 		final String username = extractUsername(token);
 
 		return (username.equals(userDetails.get("userName"))) && !isTokenExpired(token);
+	}
+
+	public boolean isTokenValidSignature(String token) {
+		try {
+			extractAllClaims(token);
+
+			return !isTokenExpired(token);
+		} catch (Exception e) {
+			return false;
+		}
 	}
 
 	private boolean isTokenExpired(String token) {

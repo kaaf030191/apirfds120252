@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 public class JwtProperties {
 	public static String secretKey;
 	public static int timeAuthMs;
+	public static int timeRefreshMs;
 
 	public void setSecretKey(String secretKey) {
 		JwtProperties.secretKey = secretKey;
@@ -15,5 +16,9 @@ public class JwtProperties {
 
 	public void setTimeAuthMs(int timeAuthMs) {
 		JwtProperties.timeAuthMs = timeAuthMs;
+	}
+
+	public void setTimeRefreshMs(int timeRefreshMs) {
+		JwtProperties.timeRefreshMs = timeRefreshMs;
 	}
 }
